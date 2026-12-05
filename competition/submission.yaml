@@ -1,0 +1,69 @@
+schema: 1
+
+track: "ft-hf"
+partner_tracks: []
+title: "Qwen3.5-35B-A3B-Sentinel: Multi-Turn Tool-Error Recovery via Mixed SFT"
+description: "Post-trains Qwen/Qwen3.5-35B-A3B with Halo SFT (4-bit QLoRA merged to BF16) on a deduplicated 80/20 mix of CompassioninMachineLearning/agentic-tool-recovery-sft and Salesforce/APIGen-MT-5k, improving held-out exact tool-call match from 33.17% to 46.83% overall and from 13.67% to 38.00% on post-error recovery with zero regression on general multi-turn tool use."
+base_commit: "b33183caa566f75af85d7d9d71b53f28ac91bd47"
+
+run:
+  command: "python scripts/sentinel/eval_sentinel.py --base_model Qwen/Qwen3.5-35B-A3B --tuned_model Rumiii/Qwen3.5-35B-A3B-Sentinel --eval_dataset Rumiii/agentic-tool-recovery-mix --seeds 42 43 44 --out_json /tmp/eval_results.json"
+  config: "configs/qwen3.5-35b-a3b-sentinel.yaml"
+  gpus: 1
+  hardware: "RTX 6000 PRO"
+  minutes: 45
+
+result:
+  metric: "exact tool-call match accuracy"
+  unit: "fraction"
+  baseline: 0.3317
+  value: 0.4683
+  repeats: 3
+  seed: 42
+  conditions: "1x NVIDIA RTX PRO 6000 Blackwell (96 GB), BF16 inference, enable_thinking=False, max_new_tokens=256, temperature=0.2, top_p=0.95, 200 stratified test samples/seed (100 agentic-tool-recovery + 100 apigen-mt-5k) across seeds 42, 43, 44"
+  points:
+    - {label: "Overall Held-Out Test (Exact Match)", baseline: 0.3317, value: 0.4683}
+    - {label: "Overall Held-Out Test (Tool Name Acc)", baseline: 0.8933, value: 0.955}
+    - {label: "Tool-Error Recovery (Exact Match)", baseline: 0.1367, value: 0.38}
+    - {label: "Tool-Error Recovery (Tool Name Acc)", baseline: 0.92, value: 1.0}
+    - {label: "APIGen-MT General Tool Use (Exact Match)", baseline: 0.5267, value: 0.5567}
+    - {label: "APIGen-MT General Tool Use (Tool Name Acc)", baseline: 0.8667, value: 0.91}
+
+optimization:
+  category: ""
+  dataset: ""
+  subset: ""
+  dataset_reason: ""
+  post: ""
+
+finetune:
+  checkpoint: "https://huggingface.co/Rumiii/Qwen3.5-35B-A3B-Sentinel"
+  recipe: "configs/qwen3.5-35b-a3b-sentinel.yaml"
+  command: "halo launch sft configs/qwen3.5-35b-a3b-sentinel.yaml -n 1"
+  dataset: "https://huggingface.co/datasets/Rumiii/agentic-tool-recovery-mix"
+  dataset_code: "scripts/sentinel/prepare_dataset.py"
+  generated_with: []
+  eval_command: "python scripts/sentinel/eval_sentinel.py --tuned_model Rumiii/Qwen3.5-35B-A3B-Sentinel --eval_dataset Rumiii/agentic-tool-recovery-mix --seeds 42 43 44 --out_json /tmp/eval_results.json"
+  eval_data: "https://huggingface.co/datasets/Rumiii/agentic-tool-recovery-mix"
+  post: "https://x.com/Rumi_sufi007/status/2129327029116145943"
+
+partner:
+  used: ""
+  url: ""
+  video: ""
+
+final_review: true
+trajectories: []
+builds_on:
+  - "https://huggingface.co/Qwen/Qwen3.5-35B-A3B"
+  - "https://huggingface.co/datasets/CompassioninMachineLearning/agentic-tool-recovery-sft"
+  - "https://huggingface.co/datasets/Salesforce/APIGen-MT-5k"
+writeup: "https://huggingface.co/spaces/Rumiii/qwen3.5-35b-a3b-sentinel-writeup"
+artifacts:
+  - "artifacts/eval_results.json"
+agents:
+  - {name: "Gemini", model: "Gemini"}
+notes: "Trained on 1x RTX PRO 6000 Blackwell (96 GB) via Hugging Face Jobs using Halo 1.3.0 (1 epoch, 225 packed steps at max_length=8192, QLoRA merged to BF16 via merge_peft_adapters.py --streaming)."
+limitations: "Evaluated on the 20% held-out stratified test split (1,654 trajectories, 200 sampled per seed) in non-thinking mode; external live-environment TAC evaluation and general non-tool-use regression suites were not run."
+extra:
+  model: "Qwen/Qwen3.5-35B-A3B"
