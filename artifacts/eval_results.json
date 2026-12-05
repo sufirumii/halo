@@ -1,0 +1,71 @@
+{
+  "hardware": "1x NVIDIA RTX PRO 6000 Blackwell (96 GB)",
+  "base_model": "Qwen/Qwen3.5-35B-A3B",
+  "tuned_model": "Rumiii/Qwen3.5-35B-A3B-Sentinel",
+  "eval_dataset": "Rumiii/agentic-tool-recovery-mix@test",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "samples_per_seed": {
+    "agentic-tool-recovery": 100,
+    "apigen-mt-5k": 100,
+    "total": 200
+  },
+  "summary": {
+    "overall": {
+      "base_name_acc": 0.8933,
+      "sentinel_name_acc": 0.955,
+      "base_exact_acc": 0.3317,
+      "sentinel_exact_acc": 0.4683,
+      "exact_delta": 0.1366
+    },
+    "agentic-tool-recovery": {
+      "base_name_acc": 0.92,
+      "sentinel_name_acc": 1.0,
+      "base_exact_acc": 0.1367,
+      "sentinel_exact_acc": 0.38,
+      "exact_delta": 0.2433
+    },
+    "apigen-mt-5k": {
+      "base_name_acc": 0.8667,
+      "sentinel_name_acc": 0.91,
+      "base_exact_acc": 0.5267,
+      "sentinel_exact_acc": 0.5567,
+      "exact_delta": 0.03
+    }
+  },
+  "per_seed_overall": {
+    "42": {
+      "base": {
+        "name_acc": 0.925,
+        "exact_acc": 0.34
+      },
+      "sentinel": {
+        "name_acc": 0.955,
+        "exact_acc": 0.465
+      }
+    },
+    "43": {
+      "base": {
+        "name_acc": 0.89,
+        "exact_acc": 0.31
+      },
+      "sentinel": {
+        "name_acc": 0.96,
+        "exact_acc": 0.485
+      }
+    },
+    "44": {
+      "base": {
+        "name_acc": 0.865,
+        "exact_acc": 0.345
+      },
+      "sentinel": {
+        "name_acc": 0.95,
+        "exact_acc": 0.455
+      }
+    }
+  }
+}
